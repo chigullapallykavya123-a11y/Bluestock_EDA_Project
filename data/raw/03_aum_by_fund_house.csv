@@ -1,0 +1,31 @@
+import pandas as pd
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+# 1. Use 'sep=None' and 'engine=python' to automatically detect if it's 
+# comma, semicolon, or tab separated. 'on_bad_lines' skips corrupt lines.
+try:
+    aum_df = pd.read_csv('raw/03_aum_by_fund_house.csv', sep=None, engine='python', on_bad_lines='skip')
+    
+    # 2. Strip whitespace from column names to fix KeyErrors
+    aum_df.columns = aum_df.columns.str.strip()
+    
+    print("Success! Columns found:", aum_df.columns.tolist())
+    
+    # 3. Handle the Date column (ensure we use the exact name printed above)
+    # We use 'date' as it is the standard, but it will work with whatever the print above shows
+    aum_df['date'] = pd.to_datetime(aum_df['date'], format='mixed')
+    aum_df['Year'] = aum_df['date'].dt.year
+
+    # 4. Create the plot
+    plt.figure(figsize=(12, 6))
+    sns.barplot(data=aum_df, x='Year', y='aum_lakh_crore', hue='fund_house')
+    
+    plt.title("AUM Growth by Fund House (2022-2025)")
+    plt.ylabel("AUM (in ₹ Lakh Cr)")
+    plt.legend(bbox_to_anchor=(1.05, 1), loc='upper left')
+    plt.tight_layout()
+    plt.show()
+
+except Exception as e:
+    print(f"Still encountering an issue: {e}")
